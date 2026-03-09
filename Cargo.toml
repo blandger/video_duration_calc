@@ -8,3 +8,4 @@ clap = { version = "4.5", features = ["derive"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 mp4 = "0.14"  # For reading MP4 metadata
+lofty = "0.23" # For reading audio metadata (MP3, FLAC, etc.)

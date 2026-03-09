@@ -2,7 +2,7 @@ use clap::Parser;
 use std::path::PathBuf;
 use tracing::{error, info};
 
-use video_duration_calc::{scan_directory, VideoStats};
+use video_duration_calc::{scan_directory, MediaStats};
 
 // ------------------------------------------------------------------ //
 //  CLI arguments                                                       //
@@ -10,7 +10,7 @@ use video_duration_calc::{scan_directory, VideoStats};
 #[derive(Parser, Debug)]
 #[command(
     name = "video_duration_calc",
-    about = "Calculate total duration of MP4 video files in a directory",
+    about = "Calculate total duration of audio + video files in a directory",
     version
 )]
 struct Args {
@@ -33,25 +33,33 @@ fn main() {
 
     let args = Args::parse();
 
-    info!(dir = %args.dir.display(), "Starting video scan");
+    info!(dir = %args.dir.display(), "Starting media scan");
 
-    let mut stats = VideoStats::default();
+    let mut stats = MediaStats::default();
 
     match scan_directory(&args.dir, &mut stats) {
         Ok(()) => {
             info!(
-                processed = stats.processed,
+                total_files = stats.total_processed(),
+                video_files = stats.video_processed,
+                audio_files = stats.audio_processed,
                 errors = stats.errors,
-                total_duration = %stats.format_duration(),
                 "Scan complete"
             );
 
             println!("\n========================================");
-            println!("Video Duration Summary");
+            println!("Media Duration Summary");
             println!("========================================");
-            println!("Files processed: {}", stats.processed);
-            println!("Total duration:  {}", stats.format_duration());
-            println!("Errors:          {}", stats.errors);
+            println!("Video files: {} ({})",
+                     stats.video_processed,
+                     MediaStats::format_duration(&stats.video_duration));
+            println!("Audio files: {} ({})",
+                     stats.audio_processed,
+                     MediaStats::format_duration(&stats.audio_duration));
+            println!("----------------------------------------");
+            println!("Total files: {}", stats.total_processed());
+            println!("Total duration: {}", MediaStats::format_duration(&stats.total_duration()));
+            println!("Errors: {}", stats.errors);
             println!("========================================");
         }
         Err(e) => error!("Fatal error during scan: {e}"),
